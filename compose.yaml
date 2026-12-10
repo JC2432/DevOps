@@ -1,0 +1,66 @@
+# Sistema de Préstamos/Biblioteca: un contenedor por capa.
+#
+#   navegador -> frontend (nginx) --/api/...--> backend (FastAPI) --> mysql
+#
+# Levantar:  docker compose up -d --build      Apagar:  docker compose down
+# Las contraseñas se leen del archivo .env que está junto a este archivo.
+name: biblioteca
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    # Ajustes para gastar menos memoria (útil en una máquina pequeña en la nube)
+    command: --performance-schema=OFF --innodb-buffer-pool-size=64M --skip-log-bin
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+      MYSQL_DATABASE: biblioteca_db
+      MYSQL_USER: biblio_app
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos_mysql:/var/lib/mysql
+      # MySQL ejecuta estos scripts solo la primera vez, cuando el volumen está vacío
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u biblio_app -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      # Dentro de Docker la base de datos se llama "mysql" (el nombre del servicio), no localhost
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: biblio_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: biblioteca_db
+      SECRET_KEY: ${SECRET_KEY:?Falta SECRET_KEY en el archivo .env}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      # Puerto 8080 por defecto. En la nube, agrega PUERTO=80 al archivo .env
+      - "${PUERTO:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  datos_mysql:

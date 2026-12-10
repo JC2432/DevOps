@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.vscode
+.pytest_cache
+.coverage
+venv
+.venv
+**/__pycache__
+tests
+Claude outputs
