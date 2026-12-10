@@ -37,8 +37,8 @@ INSERT INTO USUARIOS (USUARIO_ID, CARGO_ID, USERNAME, PASSWORD, NOMBRE, APELLIDO
 --   ana@example.com   / cliente123
 --   luis@example.com  / cliente123
 INSERT INTO CLIENTES (CLIENTE_ID, NOMBRE, APELLIDO_P, APELLIDO_M, CORREO, TELEFONO, PASSWORD) VALUES
-('C001', 'Ana', 'López', NULL, 'ana@example.com', NULL,
- 'pbkdf2_sha256$600000$daa7f0b6b68cded4d0554058817a0330$230416862b56300ea163afe8f9ee5530661bc0957d02bcaf9c39170b63981878'),
+('C001', 'Ana', 'López', NULL, 'ana@gmail.com', NULL,
+ 'pbkdf2_sha256$600000$a4f76a64f733e3ebfca12c1832861ef2$7e2f260bacf0d11838fc89e541f5397c4762226c45c7391dac293bdcc9a8a44e'),
 ('C002', 'Luis', 'Martínez', 'Soto', 'luis@example.com', '8112345678',
  'pbkdf2_sha256$600000$239c232e9d30e6d52e34af83d886dea5$249ad262fe9e16c3500de7c22846554a415c7f42dba0b2720d0601dc3de55576');
 
