@@ -40,7 +40,9 @@ INSERT INTO CLIENTES (CLIENTE_ID, NOMBRE, APELLIDO_P, APELLIDO_M, CORREO, TELEFO
 ('C001', 'Ana', 'López', NULL, 'ana@example.com', NULL,
  'pbkdf2_sha256$600000$daa7f0b6b68cded4d0554058817a0330$230416862b56300ea163afe8f9ee5530661bc0957d02bcaf9c39170b63981878'),
 ('C002', 'Luis', 'Martínez', 'Soto', 'luis@example.com', '8112345678',
- 'pbkdf2_sha256$600000$239c232e9d30e6d52e34af83d886dea5$249ad262fe9e16c3500de7c22846554a415c7f42dba0b2720d0601dc3de55576');
+ 'pbkdf2_sha256$600000$239c232e9d30e6d52e34af83d886dea5$249ad262fe9e16c3500de7c22846554a415c7f42dba0b2720d0601dc3de55576'),
+('C003', 'Juan Carlos', 'Montoya', NULL, 'juan@gmail.com', NULL,
+ 'pbkdf2_sha256$600000$181e414edde509a465df7ca352385713$bcd6cefecc33da05a97a1ef547df6906c59abfc334c5ed863ac3e1c0ee29a40f');
 
 -- L001 queda libre: las pruebas automáticas lo usan para prestar y devolver.
 INSERT INTO LIBROS (LIBRO_ID, EDITORIAL_ID, TITULO, ANIO_PUBLICACION, DISPONIBLE) VALUES
