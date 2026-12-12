@@ -1,0 +1,39 @@
+# Versión para el servidor (EC2): solo frontend y backend.
+# La base de datos vive afuera, en Amazon RDS, así que aquí no hay contenedor de MySQL.
+#
+#   navegador -> frontend (nginx) --/api/...--> backend (FastAPI) --> RDS
+#
+# Uso:  docker compose -f compose.aws.yaml up -d --build
+# El archivo .env lo crea el workflow de GitHub Actions con los Secrets.
+# Para trabajar en tu PC sigue usando compose.yaml, que sí trae su propio MySQL.
+name: biblioteca
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST:?Falta DB_HOST (dirección de RDS) en el archivo .env}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:?Falta DB_USER en el archivo .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+      DB_NAME: ${DB_NAME:-biblioteca_db}
+      SECRET_KEY: ${SECRET_KEY:?Falta SECRET_KEY en el archivo .env}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PUERTO:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy

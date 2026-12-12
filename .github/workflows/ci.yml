@@ -74,11 +74,13 @@ jobs:
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_USER: ${{ secrets.DB_USER }}
         run: |
           mkdir -p ~/.ssh
           echo "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
           chmod 600 ~/.ssh/ec2.pem
-          printf 'DB_PASSWORD=%s\nSECRET_KEY=%s\nPUERTO=80\n' "$DB_PASSWORD" "$SECRET_KEY" > .env
+          printf 'DB_HOST=%s\nDB_USER=%s\nDB_PASSWORD=%s\nSECRET_KEY=%s\nPUERTO=80\n' "$DB_HOST" "$DB_USER" "$DB_PASSWORD" "$SECRET_KEY" > .env
 
       - name: Actualizar el código y levantar los contenedores
         env:
@@ -93,6 +95,6 @@ jobs:
           # Trae la última versión de main y reconstruye
           $SSH "$DESTINO" "cd biblioteca \
             && git fetch origin main && git reset --hard origin/main \
-            && docker compose up -d --build --remove-orphans \
+            && docker compose -f compose.aws.yaml up -d --build --remove-orphans \
             && docker image prune -f \
-            && docker compose ps"
+            && docker compose -f compose.aws.yaml ps"
