@@ -60,3 +60,39 @@ jobs:
 
       - name: Pruebas con cobertura
         run: pytest --cov=backend tests/
+
+  deploy:
+    name: Desplegar en EC2
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-ec2
+
+    steps:
+      - name: Preparar llave SSH y archivo .env
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+          printf 'DB_PASSWORD=%s\nSECRET_KEY=%s\nPUERTO=80\n' "$DB_PASSWORD" "$SECRET_KEY" > .env
+
+      - name: Actualizar el código y levantar los contenedores
+        env:
+          DESTINO: ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}
+          REPO: https://github.com/${{ github.repository }}.git
+        run: |
+          SSH="ssh -i $HOME/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new"
+          # La primera vez clona el repositorio en el servidor
+          $SSH "$DESTINO" "[ -d biblioteca ] || git clone $REPO biblioteca"
+          # Copia el .env creado con los Secrets (nunca pasa por git)
+          scp -i ~/.ssh/ec2.pem .env "$DESTINO:biblioteca/.env"
+          # Trae la última versión de main y reconstruye
+          $SSH "$DESTINO" "cd biblioteca \
+            && git fetch origin main && git reset --hard origin/main \
+            && docker compose up -d --build --remove-orphans \
+            && docker image prune -f \
+            && docker compose ps"
