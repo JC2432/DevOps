@@ -3,7 +3,8 @@
 #   navegador -> frontend (nginx) --/api/...--> backend (FastAPI) --> mysql
 #
 # Levantar:  docker compose up -d --build      Apagar:  docker compose down
-# Las contraseñas se leen del archivo .env que está junto a este archivo.
+# Para desarrollo no necesitas .env: usa contraseñas de prueba por defecto.
+# Si existe un .env con DB_PASSWORD o SECRET_KEY, se usan esos valores.
 name: biblioteca
 
 services:
@@ -13,10 +14,10 @@ services:
     # Ajustes para gastar menos memoria (útil en una máquina pequeña en la nube)
     command: --performance-schema=OFF --innodb-buffer-pool-size=64M --skip-log-bin
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-biblio_local_123}
       MYSQL_DATABASE: biblioteca_db
       MYSQL_USER: biblio_app
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-biblio_local_123}
     volumes:
       - datos_mysql:/var/lib/mysql
       # MySQL ejecuta estos scripts solo la primera vez, cuando el volumen está vacío
@@ -38,9 +39,9 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_USER: biblio_app
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD:-biblio_local_123}
       DB_NAME: biblioteca_db
-      SECRET_KEY: ${SECRET_KEY:?Falta SECRET_KEY en el archivo .env}
+      SECRET_KEY: ${SECRET_KEY:-clave_solo_para_desarrollador_local}
     depends_on:
       mysql:
         condition: service_healthy
